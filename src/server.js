@@ -1,7 +1,7 @@
 import express from "express";
 
 const app = express();
-const PORT = 3000;
+const PORT = process.env.PORT ?? 3000;
 
 app.use(express.json());
 
@@ -13,6 +13,7 @@ app.get("/healthcheck", (req, res) => {
 
 // GET /students > []
 app.get("/students", (req, res) => {
+  console.log("app.get at /students");
   res.status(200).json([]);
 });
 
