@@ -1,6 +1,7 @@
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
+import { errors } from "celebrate";
 import "dotenv/config";
 import { connectMongoDB } from "./db/connectMongoDB.js";
 import studentsRoutes from "./routes/studentsRoutes.js";
@@ -17,6 +18,7 @@ app.use(express.json());
 app.use(studentsRoutes);
 
 app.use(notFoundHandler);
+app.use(errors());
 app.use(errorHandler);
 
 await connectMongoDB();
