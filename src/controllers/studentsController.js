@@ -2,8 +2,36 @@ import createHttpError from "http-errors";
 import { Student } from "../models/student.js";
 
 export const getAllStudents = async (req, res) => {
-  const students = await Student.find();
-  res.status(200).json(students);
+  const { page = 1, perPage = 5, minAge, gender, search } = req.query;
+  const skip = (page - 1) * perPage;
+
+  const studentsQuery = Student.find();
+
+  if (search) {
+    studentsQuery.where({ $text: { $search: search } });
+  }
+
+  if (minAge) {
+    studentsQuery.where("age").gte(minAge);
+  }
+  if (gender) {
+    studentsQuery.where("gender").equals(gender);
+  }
+
+  const [totalItems, students] = await Promise.all([
+    studentsQuery.clone().countDocuments(),
+    studentsQuery.skip(skip).limit(perPage),
+  ]);
+
+  const totalPages = Math.ceil(totalItems / perPage);
+
+  res.status(200).json({
+    page,
+    perPage,
+    totalItems,
+    totalPages,
+    students,
+  });
 };
 
 export const getStudentById = async (req, res) => {
