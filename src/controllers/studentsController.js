@@ -10,7 +10,6 @@ export const getAllStudents = async (req, res) => {
   if (search) {
     studentsQuery.where({ $text: { $search: search } });
   }
-
   if (minAge) {
     studentsQuery.where("age").gte(minAge);
   }
