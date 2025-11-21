@@ -58,3 +58,29 @@ export const logOutUser = async (req, res) => {
 
   res.status(200).json({ message: "Logout successful" });
 };
+
+export const refreshUserSession = async (req, res) => {
+  const { sessionId, refreshToken } = req.cookies;
+
+  const session = await Session.findOne({
+    _id: sessionId,
+    refreshToken,
+  });
+
+  if (!session) {
+    throw createHttpError(401, "Invalid session");
+  }
+
+  const isRefreshTokenExpired =
+    new Date() > new Date(session.refreshTokenValidUntil);
+  if (isRefreshTokenExpired) {
+    throw createHttpError(401, "Refresh token expired");
+  }
+
+  await Session.deleteOne({ _id: sessionId, refreshToken });
+
+  const newSession = await createSession(session.userId);
+  setSessionCookies(res, newSession);
+
+  res.status(200).json({ message: "Session refreshed" });
+};

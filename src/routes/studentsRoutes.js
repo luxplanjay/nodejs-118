@@ -13,8 +13,14 @@ import {
   studentIdParamSchema,
   updateStudentSchema,
 } from "../validations/studentsValidation.js";
+import { authenticate } from "../middleware/authenticate.js";
 
 const router = Router();
+
+router.use("/students", authenticate);
+
+// GET /students > authenticate ✅ > celebrate(getStudentsSchema) > getAllStudents
+// GET /students > authenticate ❌ > ERORRHANDLER
 
 router.get("/students", celebrate(getStudentsSchema), getAllStudents);
 router.get(
