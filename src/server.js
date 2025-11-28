@@ -6,6 +6,7 @@ import { errors } from "celebrate";
 import "dotenv/config";
 import { connectMongoDB } from "./db/connectMongoDB.js";
 import studentsRoutes from "./routes/studentsRoutes.js";
+import usersRoutes from "./routes/usersRoutes.js";
 import authRoutes from "./routes/authRoutes.js";
 import { notFoundHandler } from "./middleware/notFoundHandler.js";
 import { errorHandler } from "./middleware/errorHandler.js";
@@ -20,6 +21,7 @@ app.use(cookieParser());
 
 app.use(authRoutes);
 app.use(studentsRoutes);
+app.use(usersRoutes);
 
 app.use(notFoundHandler);
 app.use(errors());
